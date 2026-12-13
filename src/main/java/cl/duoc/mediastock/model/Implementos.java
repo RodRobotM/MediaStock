@@ -57,7 +57,7 @@ public abstract class Implementos implements Arrendable{
         return estado;
     }
 
-    public void setEstado(String estado) {
+    void setEstado(String estado) {
         estado = estado.toUpperCase();
 
         if (estado.equals("EN BODEGA") ||
@@ -90,6 +90,14 @@ public abstract class Implementos implements Arrendable{
             setEstado("DEVUELTO");
         }else{
             throw new IllegalArgumentException("El implemento no esta arrendado");
+        }
+    }
+
+    public void revisar() {
+        if (estado.equals("DEVUELTO")) {
+            setEstado("EN REVISIÓN");
+        } else {
+            throw new IllegalArgumentException("El implemento debe estar devuelto");
         }
     }
 }
