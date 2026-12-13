@@ -15,12 +15,13 @@ public abstract class Implementos implements Arrendable{
         } else {
             throw new IllegalArgumentException("Codigo no valido, debe tener una letra, un guion y cuatro numeros");
         }
-        this.marca = marca;
-        this.nombre = nombre;
-        this.modelo = modelo;
+        setMarca(marca);
+        setModelo(modelo);
+        setNombre(nombre);
         setEstado(estado);
     }
 // get and set
+
     public String getCodigo() {
         return codigo;
     }
@@ -30,7 +31,11 @@ public abstract class Implementos implements Arrendable{
     }
 
     public void setMarca(String marca) {
-        this.marca = marca;
+        if (marca != null && !marca.trim().isEmpty() ){
+            this.marca = marca;
+        }else {
+            throw new IllegalArgumentException("La marca no puede estar vacio");
+        }
     }
 
     public String getNombre() {
@@ -38,11 +43,11 @@ public abstract class Implementos implements Arrendable{
     }
 
     public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public Implementos(String codigo) {
-        this.codigo = codigo;
+        if (nombre != null && !nombre.trim().isEmpty() ){
+            this.nombre = nombre;
+        }else {
+            throw new IllegalArgumentException("El nombre no puede estar vacio");
+        }
     }
 
     public String getModelo() {
@@ -50,7 +55,11 @@ public abstract class Implementos implements Arrendable{
     }
 
     public void setModelo(String modelo) {
-        this.modelo = modelo;
+        if (modelo != null && !modelo.trim().isEmpty() ){
+            this.modelo = modelo;
+        }else {
+            throw new IllegalArgumentException("El modelo no puede estar vacio");
+        }
     }
 
     public String getEstado() {

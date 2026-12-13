@@ -1,9 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<AnchorPane prefHeight="600.0" prefWidth="800.0"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="cl.duoc.mediastock.controller.MainController">
+<AnchorPane prefHeight="601.0" prefWidth="755.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.mediastock.controller.MainController">
+   <children>
+      <TabPane layoutX="-1.0" prefHeight="602.0" prefWidth="766.0" tabClosingPolicy="UNAVAILABLE">
+        <tabs>
+          <Tab text="Implementos">
+            <content>
+              <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="497.0" prefWidth="316.0">
+                     <children>
+                        <Label layoutX="31.0" layoutY="31.0" prefHeight="18.0" prefWidth="217.0" text="Registro de implementos" />
+                        <TextField layoutX="27.0" layoutY="95.0" prefHeight="26.0" prefWidth="225.0" text="Ej: A-1234" />
+                        <TextField layoutX="27.0" layoutY="215.0" prefHeight="26.0" prefWidth="232.0" />
+                        <TextField layoutX="24.0" layoutY="152.0" prefHeight="26.0" prefWidth="230.0" />
+                        <TextField layoutX="27.0" layoutY="287.0" />
+                        <Label layoutX="38.0" layoutY="67.0" text="Codigo" />
+                        <Label layoutX="34.0" layoutY="185.0" prefWidth="74.0" text="Nombre" />
+                        <Label layoutX="41.0" layoutY="134.0" text="Marca" />
+                        <Label layoutX="471.0" layoutY="186.0" text="Label" />
+                        <Label layoutX="43.0" layoutY="255.0" text="Label" />
+                     </children>
+                  </AnchorPane>
+            </content>
+          </Tab>
+          <Tab text="Untitled Tab 2">
+            <content>
+              <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+            </content>
+          </Tab>
+        </tabs>
+      </TabPane>
+   </children>
 </AnchorPane>

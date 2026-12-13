@@ -9,8 +9,8 @@ public class Bodega {
     private static final int MAX_CABLEADO = 100;
 // constructor
 
-    public Bodega(ArrayList<Implementos> implementos) {
-        this.implementos = implementos;
+    public Bodega() {
+        this.implementos = new ArrayList<>();
     }
 
 // get
@@ -116,5 +116,16 @@ public class Bodega {
         } else {
             implemento.setEstado("EN BODEGA");
         }
+    }
+    public Implementos buscarImplemento(String codigo) {
+        codigo = codigo.toUpperCase();
+
+        for (Implementos implemento : implementos) {
+            if (implemento.getCodigo().equals(codigo)) {
+                return implemento;
+            }
+        }
+
+        throw new IllegalArgumentException("Implemento no encontrado");
     }
 }

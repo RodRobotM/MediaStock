@@ -9,11 +9,11 @@ public class Arrendador {
     private ArrayList<Implementos> implementosArrendados;
 //Constructor
 
-    public Arrendador(String nombre, String rut, String direcion, int numero) {
-        this.nombre = nombre;
-        this.rut = rut;
-        this.direccion = direcion;
-        this.numero = numero;
+    public Arrendador(String nombre, String rut, String direccion, int numero) {
+        setNombre(nombre);
+        setRut(rut);
+        setDireccion(direccion);
+        setNumero(numero);
         this.implementosArrendados = new ArrayList<>();
     }
 
