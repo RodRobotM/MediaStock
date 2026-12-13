@@ -13,7 +13,7 @@ public abstract class Implementos implements Arrendable{
         if (codigo.matches("[A-Z]-[0-9]{4}")) {
             this.codigo = codigo;
         } else {
-            throw new IllegalArgumentException("Codigo no valido");
+            throw new IllegalArgumentException("Codigo no valido, debe tener una letra, un guion y cuatro numeros");
         }
         this.marca = marca;
         this.nombre = nombre;
