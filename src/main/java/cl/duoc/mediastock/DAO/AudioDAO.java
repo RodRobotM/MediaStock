@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AudioDAO {
-
+//comentario
     public boolean agregar(EquipoAudio audio) {
         String sql = "INSERT INTO EQUIPO_AUDIO (CODIGO, MARCA, NOMBRE, MODELO, ESTADO, TIPO_CONEXION, CANT_CANALES) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
