@@ -1,4 +1,505 @@
 package cl.duoc.mediastock.controller;
 
-public class MainController {
+import cl.duoc.mediastock.DAO.ArriendoDAO;
+import cl.duoc.mediastock.DAO.AudioDAO;
+import cl.duoc.mediastock.DAO.CableadoDAO;
+import cl.duoc.mediastock.DAO.VideoDAO;
+import cl.duoc.mediastock.model.Arrendador;
+import cl.duoc.mediastock.model.Arriendo;
+import cl.duoc.mediastock.model.Cableado;
+import cl.duoc.mediastock.model.EquipoAudio;
+import cl.duoc.mediastock.model.EquipoVideo;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
+
+import java.net.URL;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ResourceBundle;
+
+public class MainController implements Initializable {
+
+    @FXML private TabPane tabPaneCategorias;
+    @FXML private Tab tabAudio;
+    @FXML private Tab tabVideo;
+    @FXML private Tab tabCableado;
+    @FXML private Tab tabArriendos;
+    @FXML private Label lblEstado;
+
+    @FXML private VBox panelInventario;
+    @FXML private VBox panelArriendo;
+
+    // Tabla Audio
+    @FXML private TextField txtBuscarAudio;
+    @FXML private TableView<EquipoAudio> tblAudio;
+    @FXML private TableColumn<EquipoAudio, String> colAudioCodigo;
+    @FXML private TableColumn<EquipoAudio, String> colAudioMarca;
+    @FXML private TableColumn<EquipoAudio, String> colAudioNombre;
+    @FXML private TableColumn<EquipoAudio, String> colAudioModelo;
+    @FXML private TableColumn<EquipoAudio, String> colAudioEstado;
+    @FXML private TableColumn<EquipoAudio, String> colAudioConexion;
+    @FXML private TableColumn<EquipoAudio, Integer> colAudioCanales;
+
+    // Tabla Video
+    @FXML private TextField txtBuscarVideo;
+    @FXML private TableView<EquipoVideo> tblVideo;
+    @FXML private TableColumn<EquipoVideo, String> colVideoCodigo;
+    @FXML private TableColumn<EquipoVideo, String> colVideoMarca;
+    @FXML private TableColumn<EquipoVideo, String> colVideoNombre;
+    @FXML private TableColumn<EquipoVideo, String> colVideoModelo;
+    @FXML private TableColumn<EquipoVideo, String> colVideoEstado;
+    @FXML private TableColumn<EquipoVideo, String> colVideoResolucion;
+    @FXML private TableColumn<EquipoVideo, Integer> colVideoZoom;
+    @FXML private TableColumn<EquipoVideo, Integer> colVideoBateria;
+
+    // Tabla Cableado
+    @FXML private TextField txtBuscarCable;
+    @FXML private TableView<Cableado> tblCableado;
+    @FXML private TableColumn<Cableado, String> colCableCodigo;
+    @FXML private TableColumn<Cableado, String> colCableMarca;
+    @FXML private TableColumn<Cableado, String> colCableNombre;
+    @FXML private TableColumn<Cableado, String> colCableModelo;
+    @FXML private TableColumn<Cableado, String> colCableEstado;
+    @FXML private TableColumn<Cableado, String> colCableTipo;
+    @FXML private TableColumn<Cableado, Double> colCableLargo;
+
+    // Tabla Arriendos
+    @FXML private TableView<Arriendo> tblArriendos;
+    @FXML private TableColumn<Arriendo, Integer> colArrId;
+    @FXML private TableColumn<Arriendo, String> colArrRut;
+    @FXML private TableColumn<Arriendo, String> colArrNombre;
+    @FXML private TableColumn<Arriendo, String> colArrCodigo;
+    @FXML private TableColumn<Arriendo, String> colArrCategoria;
+    @FXML private TableColumn<Arriendo, LocalDate> colArrInicio;
+    @FXML private TableColumn<Arriendo, LocalDate> colArrTermino;
+    @FXML private TableColumn<Arriendo, Integer> colArrDias;
+    @FXML private TableColumn<Arriendo, Double> colArrTotal;
+    @FXML private TableColumn<Arriendo, String> colArrEstado;
+
+    // Formulario Inventario
+    @FXML private ComboBox<String> cmbCategoria;
+    @FXML private TextField txtCodigo;
+    @FXML private TextField txtMarca;
+    @FXML private TextField txtNombre;
+    @FXML private TextField txtModelo;
+    @FXML private ComboBox<String> cmbEstado;
+    @FXML private Label lblDato1;
+    @FXML private TextField txtDato1;
+    @FXML private Label lblDato2;
+    @FXML private TextField txtDato2;
+    @FXML private Label lblDato3;
+    @FXML private TextField txtDato3;
+    @FXML private Button btnGuardar;
+    @FXML private Button btnEliminar;
+    @FXML private Button btnLimpiar;
+
+    // Formulario Arriendo
+    @FXML private TextField txtArrRut;
+    @FXML private TextField txtArrNombre;
+    @FXML private TextField txtArrDireccion;
+    @FXML private TextField txtArrTelefono;
+    @FXML private ComboBox<String> cmbArrCategoria;
+    @FXML private TextField txtArrCodigoEquipo;
+    @FXML private DatePicker dpFechaInicio;
+    @FXML private DatePicker dpFechaTermino;
+    @FXML private Label lblPrecioCalculado;
+
+    private final AudioDAO audioDAO = new AudioDAO();
+    private final VideoDAO videoDAO = new VideoDAO();
+    private final CableadoDAO cableadoDAO = new CableadoDAO();
+    private final ArriendoDAO arriendoDAO = new ArriendoDAO();
+
+    private final ObservableList<EquipoAudio> listaAudio = FXCollections.observableArrayList();
+    private final ObservableList<EquipoVideo> listaVideo = FXCollections.observableArrayList();
+    private final ObservableList<Cableado> listaCableado = FXCollections.observableArrayList();
+    private final ObservableList<Arriendo> listaArriendos = FXCollections.observableArrayList();
+
+    private FilteredList<EquipoAudio> filtroAudio;
+    private FilteredList<EquipoVideo> filtroVideo;
+    private FilteredList<Cableado> filtroCableado;
+
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        cmbCategoria.setItems(FXCollections.observableArrayList("Audio", "Video", "Cableado"));
+        cmbCategoria.getSelectionModel().selectFirst();
+
+        cmbArrCategoria.setItems(FXCollections.observableArrayList("Audio", "Video", "Cableado"));
+        cmbArrCategoria.getSelectionModel().selectFirst();
+
+        cmbEstado.setItems(FXCollections.observableArrayList("EN BODEGA", "ARRENDADO", "DEVUELTO", "EN REVISIÓN"));
+        cmbEstado.getSelectionModel().selectFirst();
+
+        dpFechaInicio.setValue(LocalDate.now());
+        dpFechaTermino.setValue(LocalDate.now().plusDays(1));
+
+        // Alterna automáticamente el formulario derecho según la pestaña seleccionada
+        tabPaneCategorias.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+            boolean esArriendo = (newTab == tabArriendos);
+            panelInventario.setVisible(!esArriendo);
+            panelInventario.setManaged(!esArriendo);
+            panelArriendo.setVisible(esArriendo);
+            panelArriendo.setManaged(esArriendo);
+        });
+
+        actualizarEtiquetasFormulario("Audio");
+        handleRecalcularPrecio(null);
+        configurarColumnas();
+        configurarFiltros();
+        cargarDatosDesdeBD();
+    }
+
+    private void configurarColumnas() {
+        colAudioCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colAudioMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+        colAudioNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colAudioModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+        colAudioEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colAudioConexion.setCellValueFactory(new PropertyValueFactory<>("tipoConexion"));
+        colAudioCanales.setCellValueFactory(new PropertyValueFactory<>("cantCanales"));
+
+        colVideoCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colVideoMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+        colVideoNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colVideoModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+        colVideoEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colVideoResolucion.setCellValueFactory(new PropertyValueFactory<>("resolucion"));
+        colVideoZoom.setCellValueFactory(new PropertyValueFactory<>("zoom"));
+        colVideoBateria.setCellValueFactory(new PropertyValueFactory<>("bateria"));
+
+        colCableCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colCableMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+        colCableNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colCableModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+        colCableEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colCableTipo.setCellValueFactory(new PropertyValueFactory<>("tipoCable"));
+        colCableLargo.setCellValueFactory(new PropertyValueFactory<>("largoCable"));
+
+        colArrId.setCellValueFactory(new PropertyValueFactory<>("idArriendo"));
+        colArrRut.setCellValueFactory(new PropertyValueFactory<>("rutArrendador"));
+        colArrNombre.setCellValueFactory(new PropertyValueFactory<>("nombreArrendador"));
+        colArrCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoImplemento"));
+        colArrCategoria.setCellValueFactory(new PropertyValueFactory<>("categoria"));
+        colArrInicio.setCellValueFactory(new PropertyValueFactory<>("fechaInicio"));
+        colArrTermino.setCellValueFactory(new PropertyValueFactory<>("fechaTermino"));
+        colArrDias.setCellValueFactory(new PropertyValueFactory<>("dias"));
+        colArrTotal.setCellValueFactory(new PropertyValueFactory<>("totalPagar"));
+        colArrEstado.setCellValueFactory(new PropertyValueFactory<>("estadoArriendo"));
+    }
+
+    private void configurarFiltros() {
+        filtroAudio = new FilteredList<>(listaAudio, p -> true);
+        tblAudio.setItems(filtroAudio);
+
+        filtroVideo = new FilteredList<>(listaVideo, p -> true);
+        tblVideo.setItems(filtroVideo);
+
+        filtroCableado = new FilteredList<>(listaCableado, p -> true);
+        tblCableado.setItems(filtroCableado);
+
+        tblArriendos.setItems(listaArriendos);
+    }
+
+    private void cargarDatosDesdeBD() {
+        listaAudio.setAll(audioDAO.listarTodos());
+        listaVideo.setAll(videoDAO.listarTodos());
+        listaCableado.setAll(cableadoDAO.listarTodos());
+        listaArriendos.setAll(arriendoDAO.listarTodos());
+
+        int total = listaAudio.size() + listaVideo.size() + listaCableado.size();
+        lblEstado.setText("Inventario actualizado desde Oracle (" + total + " implementos, " + listaArriendos.size() + " arriendos).");
+    }
+
+    @FXML
+    void handleRecalcularPrecio(ActionEvent event) {
+        String cat = cmbArrCategoria.getValue();
+        LocalDate inicio = dpFechaInicio.getValue();
+        LocalDate termino = dpFechaTermino.getValue();
+
+        if (cat == null || inicio == null || termino == null) return;
+
+        long dias = ChronoUnit.DAYS.between(inicio, termino);
+        if (dias <= 0) dias = 1;
+
+        double tarifa = Arriendo.obtenerTarifaDiaria(cat);
+        double total = dias * tarifa;
+        lblPrecioCalculado.setText(String.format("Total estimado: $%,.0f (%d %s)", total, dias, dias == 1 ? "día" : "días"));
+    }
+
+    @FXML
+    void handleConfirmarArriendo(ActionEvent event) {
+        try {
+            String rut = txtArrRut.getText().trim().toUpperCase();
+            String nombre = txtArrNombre.getText().trim();
+            String direccion = txtArrDireccion.getText().trim();
+            int telefono = Integer.parseInt(txtArrTelefono.getText().trim());
+            String categoria = cmbArrCategoria.getValue();
+            String codigoEquipo = txtArrCodigoEquipo.getText().trim().toUpperCase();
+            LocalDate inicio = dpFechaInicio.getValue();
+            LocalDate termino = dpFechaTermino.getValue();
+
+            if (codigoEquipo.isEmpty() || inicio == null || termino == null) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Datos incompletos", "Ingresa el código del equipo y ambas fechas.");
+                return;
+            }
+            if (termino.isBefore(inicio)) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Fechas inválidas", "La fecha de término no puede ser anterior a la fecha de inicio.");
+                return;
+            }
+
+            // Valida datos del cliente usando tu modelo Arrendador
+            Arrendador arrendador = new Arrendador(nombre, rut, direccion, telefono);
+
+            boolean registrado = arriendoDAO.registrarArriendo(arrendador, codigoEquipo, categoria, inicio, termino);
+            if (registrado) {
+                cargarDatosDesdeBD();
+                handleLimpiarArriendo(null);
+                lblEstado.setText("Arriendo registrado para " + arrendador.getNombre() + " (Equipo " + codigoEquipo + ").");
+            } else {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error en Oracle", "No se pudo guardar el arriendo. Revisa la consola.");
+            }
+        } catch (NumberFormatException e) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Teléfono inválido", "El teléfono debe ser un número de 9 dígitos.");
+        } catch (IllegalArgumentException e) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Validación de arriendo", e.getMessage());
+        }
+    }
+
+    @FXML
+    void handleDevolverArriendo(ActionEvent event) {
+        Arriendo sel = tblArriendos.getSelectionModel().getSelectedItem();
+        if (sel == null) {
+            lblEstado.setText("Selecciona un arriendo activo en la tabla para registrar su devolución.");
+            return;
+        }
+        if (!"ACTIVO".equalsIgnoreCase(sel.getEstadoArriendo())) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Arriendo ya finalizado", "Este arriendo ya fue devuelto anteriormente.");
+            return;
+        }
+
+        if (arriendoDAO.devolverArriendo(sel.getIdArriendo(), sel.getCodigoImplemento(), sel.getCategoria())) {
+            cargarDatosDesdeBD();
+            lblEstado.setText("Devolución registrada. Equipo " + sel.getCodigoImplemento() + " actualizado a DEVUELTO.");
+        } else {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error en Oracle", "No se pudo registrar la devolución.");
+        }
+    }
+
+    @FXML
+    void handleLimpiarArriendo(ActionEvent event) {
+        txtArrRut.clear();
+        txtArrNombre.clear();
+        txtArrDireccion.clear();
+        txtArrTelefono.clear();
+        txtArrCodigoEquipo.clear();
+        dpFechaInicio.setValue(LocalDate.now());
+        dpFechaTermino.setValue(LocalDate.now().plusDays(1));
+        handleRecalcularPrecio(null);
+    }
+
+    @FXML
+    void handleCambioCategoria(ActionEvent event) {
+        actualizarEtiquetasFormulario(cmbCategoria.getValue());
+    }
+
+    private void actualizarEtiquetasFormulario(String categoria) {
+        if ("Audio".equals(categoria)) {
+            lblDato1.setText("Tipo Conexión (CABLEADO/INALAMBRICO):");
+            txtDato1.setPromptText("CABLEADO");
+            lblDato2.setText("Cant. Canales (1 - 32):");
+            txtDato2.setPromptText("Ej: 8");
+            lblDato3.setDisable(true);
+            txtDato3.setDisable(true);
+            txtDato3.clear();
+        } else if ("Video".equals(categoria)) {
+            lblDato1.setText("Resolución (HD / FULL HD / 4K):");
+            txtDato1.setPromptText("FULL HD");
+            lblDato2.setText("Zoom óptico (1 - 50):");
+            txtDato2.setPromptText("Ej: 20");
+            lblDato3.setDisable(false);
+            txtDato3.setDisable(false);
+            lblDato3.setText("Batería hrs (1 - 50):");
+            txtDato3.setPromptText("Ej: 6");
+        } else {
+            lblDato1.setText("Tipo Cable (AUDIO/VIDEO/DATOS/CARGA/ALIMENTACION):");
+            txtDato1.setPromptText("AUDIO");
+            lblDato2.setText("Largo Cable en metros (0.5 - 100):");
+            txtDato2.setPromptText("Ej: 10.0");
+            lblDato3.setDisable(true);
+            txtDato3.setDisable(true);
+            txtDato3.clear();
+        }
+    }
+
+    @FXML
+    void handleGuardar(ActionEvent event) {
+        String categoria = cmbCategoria.getValue();
+        String codigo = txtCodigo.getText().trim().toUpperCase();
+        String marca = txtMarca.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String modelo = txtModelo.getText().trim();
+        String estado = cmbEstado.getValue();
+        String dato1 = txtDato1.getText().trim().toUpperCase();
+        String dato2 = txtDato2.getText().trim();
+        String dato3 = txtDato3.getText().trim();
+
+        if (codigo.isEmpty() || marca.isEmpty() || nombre.isEmpty() || modelo.isEmpty() || dato1.isEmpty() || dato2.isEmpty()
+                || ("Video".equals(categoria) && dato3.isEmpty())) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos",
+                    "Completa todos los campos obligatorios antes de guardar.");
+            return;
+        }
+
+        try {
+            boolean guardado = false;
+
+            switch (categoria) {
+                case "Audio" -> {
+                    int canales = Integer.parseInt(dato2);
+                    EquipoAudio audio = new EquipoAudio(codigo, marca, nombre, modelo, estado, dato1, canales);
+                    audio.setTipoConexion(dato1);
+                    audio.setCantCanales(canales);
+                    guardado = audioDAO.agregar(audio);
+                    tabPaneCategorias.getSelectionModel().select(tabAudio);
+                }
+                case "Video" -> {
+                    int zoom = Integer.parseInt(dato2);
+                    int bateria = Integer.parseInt(dato3);
+                    EquipoVideo video = new EquipoVideo(codigo, marca, nombre, modelo, estado, dato1, zoom, bateria);
+                    guardado = videoDAO.agregar(video);
+                    tabPaneCategorias.getSelectionModel().select(tabVideo);
+                }
+                case "Cableado" -> {
+                    double largo = Double.parseDouble(dato2);
+                    Cableado cable = new Cableado(codigo, marca, nombre, modelo, estado, dato1, largo);
+                    cable.setTipoCable(dato1);
+                    cable.setLargoCable(largo);
+                    guardado = cableadoDAO.agregar(cable);
+                    tabPaneCategorias.getSelectionModel().select(tabCableado);
+                }
+            }
+
+            if (guardado) {
+                cargarDatosDesdeBD();
+                handleLimpiar(null);
+                lblEstado.setText("Implemento " + codigo + " guardado en Oracle.");
+            } else {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error en Oracle",
+                        "No se pudo insertar el registro en la base de datos. Revisa la consola para ver el detalle SQL.");
+            }
+
+        } catch (NumberFormatException e) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Dato numérico inválido",
+                    "Revisa que canales, zoom, batería o largo sean números válidos.");
+        } catch (IllegalArgumentException e) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Validación de modelo", e.getMessage());
+        }
+    }
+
+    @FXML
+    void handleEliminar(ActionEvent event) {
+        Tab pestanaActiva = tabPaneCategorias.getSelectionModel().getSelectedItem();
+        boolean eliminado = false;
+        String codigoEliminado = "";
+
+        if (pestanaActiva == tabAudio) {
+            EquipoAudio sel = tblAudio.getSelectionModel().getSelectedItem();
+            if (sel != null) {
+                codigoEliminado = sel.getCodigo();
+                eliminado = audioDAO.eliminar(codigoEliminado);
+            }
+        } else if (pestanaActiva == tabVideo) {
+            EquipoVideo sel = tblVideo.getSelectionModel().getSelectedItem();
+            if (sel != null) {
+                codigoEliminado = sel.getCodigo();
+                eliminado = videoDAO.eliminar(codigoEliminado);
+            }
+        } else if (pestanaActiva == tabCableado) {
+            Cableado sel = tblCableado.getSelectionModel().getSelectedItem();
+            if (sel != null) {
+                codigoEliminado = sel.getCodigo();
+                eliminado = cableadoDAO.eliminar(codigoEliminado);
+            }
+        }
+
+        if (eliminado) {
+            cargarDatosDesdeBD();
+            lblEstado.setText("Implemento " + codigoEliminado + " eliminado de Oracle.");
+        } else {
+            lblEstado.setText("Selecciona una fila en la tabla activa antes de eliminar.");
+        }
+    }
+
+    @FXML
+    void handleBuscarAudio(ActionEvent event) {
+        String f = txtBuscarAudio.getText().trim().toLowerCase();
+        filtroAudio.setPredicate(item -> f.isEmpty()
+                || item.getCodigo().toLowerCase().contains(f)
+                || item.getMarca().toLowerCase().contains(f)
+                || item.getNombre().toLowerCase().contains(f));
+    }
+
+    @FXML
+    void handleBuscarVideo(ActionEvent event) {
+        String f = txtBuscarVideo.getText().trim().toLowerCase();
+        filtroVideo.setPredicate(item -> f.isEmpty()
+                || item.getCodigo().toLowerCase().contains(f)
+                || item.getMarca().toLowerCase().contains(f)
+                || item.getNombre().toLowerCase().contains(f));
+    }
+
+    @FXML
+    void handleBuscarCable(ActionEvent event) {
+        String f = txtBuscarCable.getText().trim().toLowerCase();
+        filtroCableado.setPredicate(item -> f.isEmpty()
+                || item.getCodigo().toLowerCase().contains(f)
+                || item.getMarca().toLowerCase().contains(f)
+                || item.getTipoCable().toLowerCase().contains(f));
+    }
+
+    @FXML
+    void handleRefrescar(ActionEvent event) {
+        txtBuscarAudio.clear();
+        txtBuscarVideo.clear();
+        txtBuscarCable.clear();
+        filtroAudio.setPredicate(p -> true);
+        filtroVideo.setPredicate(p -> true);
+        filtroCableado.setPredicate(p -> true);
+        cargarDatosDesdeBD();
+    }
+
+    @FXML
+    void handleLimpiar(ActionEvent event) {
+        txtCodigo.clear();
+        txtMarca.clear();
+        txtNombre.clear();
+        txtModelo.clear();
+        txtDato1.clear();
+        txtDato2.clear();
+        txtDato3.clear();
+        lblEstado.setText("Formulario limpio.");
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
 }

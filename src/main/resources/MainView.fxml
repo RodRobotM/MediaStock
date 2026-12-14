@@ -1,36 +1,221 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="601.0" prefWidth="755.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.mediastock.controller.MainController">
-   <children>
-      <TabPane layoutX="-1.0" prefHeight="602.0" prefWidth="766.0" tabClosingPolicy="UNAVAILABLE">
-        <tabs>
-          <Tab text="Implementos">
-            <content>
-              <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="497.0" prefWidth="316.0">
-                     <children>
-                        <Label layoutX="31.0" layoutY="31.0" prefHeight="18.0" prefWidth="217.0" text="Registro de implementos" />
-                        <TextField layoutX="27.0" layoutY="95.0" prefHeight="26.0" prefWidth="225.0" text="Ej: A-1234" />
-                        <TextField layoutX="27.0" layoutY="215.0" prefHeight="26.0" prefWidth="232.0" />
-                        <TextField layoutX="24.0" layoutY="152.0" prefHeight="26.0" prefWidth="230.0" />
-                        <TextField layoutX="27.0" layoutY="287.0" />
-                        <Label layoutX="38.0" layoutY="67.0" text="Codigo" />
-                        <Label layoutX="34.0" layoutY="185.0" prefWidth="74.0" text="Nombre" />
-                        <Label layoutX="41.0" layoutY="134.0" text="Marca" />
-                        <Label layoutX="471.0" layoutY="186.0" text="Label" />
-                        <Label layoutX="43.0" layoutY="255.0" text="Label" />
-                     </children>
-                  </AnchorPane>
-            </content>
-          </Tab>
-          <Tab text="Untitled Tab 2">
-            <content>
-              <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
-            </content>
-          </Tab>
-        </tabs>
-      </TabPane>
-   </children>
-</AnchorPane>
+<BorderPane prefHeight="760.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.mediastock.controller.MainController">
+    <top>
+        <VBox spacing="4.0" style="-fx-background-color: #16213e; -fx-padding: 16;">
+            <children>
+                <Label style="-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;" text="MediaStock - Control de Inventario y Arriendos" />
+                <Label style="-fx-text-fill: #a2a8d3; -fx-font-size: 13px;" text="Gestión de implementos de Audio, Video, Cableado y Contratos de Arriendo" />
+            </children>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane fx:id="tabPaneCategorias" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
+            <tabs>
+                <Tab fx:id="tabAudio" text="Equipos de Audio">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding><Insets bottom="10.0" left="10.0" right="10.0" top="10.0" /></padding>
+                            <children>
+                                <HBox spacing="10.0">
+                                    <children>
+                                        <TextField fx:id="txtBuscarAudio" prefWidth="280.0" promptText="Buscar por código, marca o nombre..." />
+                                        <Button onAction="#handleBuscarAudio" text="Buscar" />
+                                        <Button onAction="#handleRefrescar" text="Refrescar Todo" />
+                                    </children>
+                                </HBox>
+                                <TableView fx:id="tblAudio" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colAudioCodigo" prefWidth="100.0" text="Código" />
+                                        <TableColumn fx:id="colAudioMarca" prefWidth="130.0" text="Marca" />
+                                        <TableColumn fx:id="colAudioNombre" prefWidth="180.0" text="Nombre" />
+                                        <TableColumn fx:id="colAudioModelo" prefWidth="130.0" text="Modelo" />
+                                        <TableColumn fx:id="colAudioEstado" prefWidth="120.0" text="Estado" />
+                                        <TableColumn fx:id="colAudioConexion" prefWidth="130.0" text="Conexión" />
+                                        <TableColumn fx:id="colAudioCanales" prefWidth="90.0" text="Canales" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab fx:id="tabVideo" text="Equipos de Video">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding><Insets bottom="10.0" left="10.0" right="10.0" top="10.0" /></padding>
+                            <children>
+                                <HBox spacing="10.0">
+                                    <children>
+                                        <TextField fx:id="txtBuscarVideo" prefWidth="280.0" promptText="Buscar por código, marca o nombre..." />
+                                        <Button onAction="#handleBuscarVideo" text="Buscar" />
+                                        <Button onAction="#handleRefrescar" text="Refrescar Todo" />
+                                    </children>
+                                </HBox>
+                                <TableView fx:id="tblVideo" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colVideoCodigo" prefWidth="95.0" text="Código" />
+                                        <TableColumn fx:id="colVideoMarca" prefWidth="120.0" text="Marca" />
+                                        <TableColumn fx:id="colVideoNombre" prefWidth="170.0" text="Nombre" />
+                                        <TableColumn fx:id="colVideoModelo" prefWidth="120.0" text="Modelo" />
+                                        <TableColumn fx:id="colVideoEstado" prefWidth="115.0" text="Estado" />
+                                        <TableColumn fx:id="colVideoResolucion" prefWidth="110.0" text="Resolución" />
+                                        <TableColumn fx:id="colVideoZoom" prefWidth="80.0" text="Zoom" />
+                                        <TableColumn fx:id="colVideoBateria" prefWidth="90.0" text="Batería (h)" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab fx:id="tabCableado" text="Cableado">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding><Insets bottom="10.0" left="10.0" right="10.0" top="10.0" /></padding>
+                            <children>
+                                <HBox spacing="10.0">
+                                    <children>
+                                        <TextField fx:id="txtBuscarCable" prefWidth="280.0" promptText="Buscar por código, marca o tipo..." />
+                                        <Button onAction="#handleBuscarCable" text="Buscar" />
+                                        <Button onAction="#handleRefrescar" text="Refrescar Todo" />
+                                    </children>
+                                </HBox>
+                                <TableView fx:id="tblCableado" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colCableCodigo" prefWidth="100.0" text="Código" />
+                                        <TableColumn fx:id="colCableMarca" prefWidth="130.0" text="Marca" />
+                                        <TableColumn fx:id="colCableNombre" prefWidth="180.0" text="Nombre" />
+                                        <TableColumn fx:id="colCableModelo" prefWidth="130.0" text="Modelo" />
+                                        <TableColumn fx:id="colCableEstado" prefWidth="120.0" text="Estado" />
+                                        <TableColumn fx:id="colCableTipo" prefWidth="130.0" text="Tipo Cable" />
+                                        <TableColumn fx:id="colCableLargo" prefWidth="95.0" text="Largo (m)" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab fx:id="tabArriendos" text="Gestión de Arriendos">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding><Insets bottom="10.0" left="10.0" right="10.0" top="10.0" /></padding>
+                            <children>
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <children>
+                                        <Button onAction="#handleRefrescar" text="Refrescar Arriendos" />
+                                        <Button onAction="#handleDevolverArriendo" style="-fx-background-color: #2b8a3e; -fx-text-fill: white; -fx-font-weight: bold;" text="Registrar Devolución Seleccionada" />
+                                    </children>
+                                </HBox>
+                                <TableView fx:id="tblArriendos" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colArrId" prefWidth="55.0" text="ID" />
+                                        <TableColumn fx:id="colArrRut" prefWidth="105.0" text="RUT Cliente" />
+                                        <TableColumn fx:id="colArrNombre" prefWidth="150.0" text="Arrendador" />
+                                        <TableColumn fx:id="colArrCodigo" prefWidth="90.0" text="Equipo" />
+                                        <TableColumn fx:id="colArrCategoria" prefWidth="90.0" text="Categoría" />
+                                        <TableColumn fx:id="colArrInicio" prefWidth="105.0" text="Fecha Inicio" />
+                                        <TableColumn fx:id="colArrTermino" prefWidth="105.0" text="Fecha Término" />
+                                        <TableColumn fx:id="colArrDias" prefWidth="55.0" text="Días" />
+                                        <TableColumn fx:id="colArrTotal" prefWidth="100.0" text="Total ($)" />
+                                        <TableColumn fx:id="colArrEstado" prefWidth="95.0" text="Estado" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+
+    <right>
+        <VBox prefWidth="340.0" spacing="8.0" style="-fx-background-color: #f4f6f9; -fx-padding: 14; -fx-border-color: #dcdde1;">
+            <children>
+                <!-- PANEL 1: FORMULARIO INVENTARIO -->
+                <VBox fx:id="panelInventario" spacing="6.0">
+                    <children>
+                        <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Nuevo Implemento" />
+                        <Label text="Categoría:" />
+                        <ComboBox fx:id="cmbCategoria" maxWidth="1.7976931348623157E308" onAction="#handleCambioCategoria" />
+                        <Label text="Código (Ej: A-0001):" />
+                        <TextField fx:id="txtCodigo" promptText="Formato: L-0000" />
+                        <Label text="Marca:" />
+                        <TextField fx:id="txtMarca" promptText="Ej: Shure, Sony, Belden" />
+                        <Label text="Nombre:" />
+                        <TextField fx:id="txtNombre" promptText="Ej: Micrófono Dinámico" />
+                        <Label text="Modelo:" />
+                        <TextField fx:id="txtModelo" promptText="Ej: SM58" />
+                        <Label text="Estado:" />
+                        <ComboBox fx:id="cmbEstado" maxWidth="1.7976931348623157E308" />
+                        <Label fx:id="lblDato1" text="Tipo Conexión (CABLEADO/INALAMBRICO):" />
+                        <TextField fx:id="txtDato1" promptText="CABLEADO" />
+                        <Label fx:id="lblDato2" text="Cant. Canales (1 - 32):" />
+                        <TextField fx:id="txtDato2" promptText="Ej: 8" />
+                        <Label fx:id="lblDato3" text="Batería hrs (Solo Video, 1-50):" />
+                        <TextField fx:id="txtDato3" promptText="Ej: 8" />
+                        <HBox spacing="8.0" style="-fx-padding: 8 0 0 0;">
+                            <children>
+                                <Button fx:id="btnGuardar" maxWidth="1.7976931348623157E308" onAction="#handleGuardar" style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-font-weight: bold;" text="Guardar" HBox.hgrow="ALWAYS" />
+                                <Button fx:id="btnEliminar" maxWidth="1.7976931348623157E308" onAction="#handleEliminar" style="-fx-background-color: #c0392b; -fx-text-fill: white; -fx-font-weight: bold;" text="Eliminar" HBox.hgrow="ALWAYS" />
+                            </children>
+                        </HBox>
+                        <Button fx:id="btnLimpiar" maxWidth="1.7976931348623157E308" onAction="#handleLimpiar" text="Limpiar Formulario" />
+                    </children>
+                </VBox>
+
+                <!-- PANEL 2: FORMULARIO ARRIENDOS (SE MUESTRA AL ABRIR PESTAÑA ARRIENDOS) -->
+                <VBox fx:id="panelArriendo" managed="false" spacing="6.0" visible="false">
+                    <children>
+                        <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Registrar Nuevo Arriendo" />
+                        <Label text="RUT Arrendador (10 caracteres):" />
+                        <TextField fx:id="txtArrRut" promptText="Ej: 12345678-9" />
+                        <Label text="Nombre Completo:" />
+                        <TextField fx:id="txtArrNombre" promptText="Ej: Juan Pérez" />
+                        <Label text="Dirección:" />
+                        <TextField fx:id="txtArrDireccion" promptText="Ej: Av. Siempre Viva 742" />
+                        <Label text="Teléfono (9 dígitos):" />
+                        <TextField fx:id="txtArrTelefono" promptText="Ej: 912345678" />
+                        <Separator />
+                        <Label text="Categoría del Equipo:" />
+                        <ComboBox fx:id="cmbArrCategoria" maxWidth="1.7976931348623157E308" onAction="#handleRecalcularPrecio" />
+                        <Label text="Código del Equipo Disponible:" />
+                        <TextField fx:id="txtArrCodigoEquipo" promptText="Ej: L-4545" />
+                        <Label text="Fecha Inicio Arriendo:" />
+                        <DatePicker fx:id="dpFechaInicio" maxWidth="1.7976931348623157E308" onAction="#handleRecalcularPrecio" />
+                        <Label text="Fecha Término / Devolución:" />
+                        <DatePicker fx:id="dpFechaTermino" maxWidth="1.7976931348623157E308" onAction="#handleRecalcularPrecio" />
+                        <Label fx:id="lblPrecioCalculado" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0f3460; -fx-padding: 6 0 4 0;" text="Total estimado: $15.000 (1 día)" />
+                        <Button maxWidth="1.7976931348623157E308" onAction="#handleConfirmarArriendo" style="-fx-background-color: #0f3460; -fx-text-fill: white; -fx-font-weight: bold;" text="Confirmar Arriendo" />
+                        <Button maxWidth="1.7976931348623157E308" onAction="#handleLimpiarArriendo" text="Limpiar Datos Arriendo" />
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </right>
+
+    <bottom>
+        <HBox style="-fx-background-color: #e9ecef; -fx-padding: 8 14;">
+            <children>
+                <Label fx:id="lblEstado" text="Listo." />
+            </children>
+        </HBox>
+    </bottom>
+</BorderPane>
