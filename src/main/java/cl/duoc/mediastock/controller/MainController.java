@@ -33,8 +33,14 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ResourceBundle;
 
+/**
+ * Controlador principal de la interfaz gráfica JavaFX (MainView.fxml).
+ * Coordina la visualización en tablas, búsqueda en tiempo real, alta/baja de inventario
+ * y el flujo completo de arriendos y devoluciones contra Oracle Cloud.
+ */
 public class MainController implements Initializable {
 
+    // Contenedores de pestañas y paneles laterales dinámicos
     @FXML private TabPane tabPaneCategorias;
     @FXML private Tab tabAudio;
     @FXML private Tab tabVideo;
@@ -45,7 +51,7 @@ public class MainController implements Initializable {
     @FXML private VBox panelInventario;
     @FXML private VBox panelArriendo;
 
-    // Tabla Audio
+    // Componentes de la tabla Equipos de Audio
     @FXML private TextField txtBuscarAudio;
     @FXML private TableView<EquipoAudio> tblAudio;
     @FXML private TableColumn<EquipoAudio, String> colAudioCodigo;
@@ -56,7 +62,7 @@ public class MainController implements Initializable {
     @FXML private TableColumn<EquipoAudio, String> colAudioConexion;
     @FXML private TableColumn<EquipoAudio, Integer> colAudioCanales;
 
-    // Tabla Video
+    // Componentes de la tabla Equipos de Video
     @FXML private TextField txtBuscarVideo;
     @FXML private TableView<EquipoVideo> tblVideo;
     @FXML private TableColumn<EquipoVideo, String> colVideoCodigo;
@@ -68,7 +74,7 @@ public class MainController implements Initializable {
     @FXML private TableColumn<EquipoVideo, Integer> colVideoZoom;
     @FXML private TableColumn<EquipoVideo, Integer> colVideoBateria;
 
-    // Tabla Cableado
+    // Componentes de la tabla Cableado
     @FXML private TextField txtBuscarCable;
     @FXML private TableView<Cableado> tblCableado;
     @FXML private TableColumn<Cableado, String> colCableCodigo;
@@ -79,7 +85,7 @@ public class MainController implements Initializable {
     @FXML private TableColumn<Cableado, String> colCableTipo;
     @FXML private TableColumn<Cableado, Double> colCableLargo;
 
-    // Tabla Arriendos
+    // Componentes de la tabla Gestión de Arriendos
     @FXML private TableView<Arriendo> tblArriendos;
     @FXML private TableColumn<Arriendo, Integer> colArrId;
     @FXML private TableColumn<Arriendo, String> colArrRut;
@@ -92,7 +98,7 @@ public class MainController implements Initializable {
     @FXML private TableColumn<Arriendo, Double> colArrTotal;
     @FXML private TableColumn<Arriendo, String> colArrEstado;
 
-    // Formulario Inventario
+    // Campos del formulario lateral de Inventario
     @FXML private ComboBox<String> cmbCategoria;
     @FXML private TextField txtCodigo;
     @FXML private TextField txtMarca;
@@ -109,7 +115,7 @@ public class MainController implements Initializable {
     @FXML private Button btnEliminar;
     @FXML private Button btnLimpiar;
 
-    // Formulario Arriendo
+    // Campos del formulario lateral de Arriendos
     @FXML private TextField txtArrRut;
     @FXML private TextField txtArrNombre;
     @FXML private TextField txtArrDireccion;
@@ -120,20 +126,27 @@ public class MainController implements Initializable {
     @FXML private DatePicker dpFechaTermino;
     @FXML private Label lblPrecioCalculado;
 
+    // Instancias de los DAOs para comunicación con Oracle
     private final AudioDAO audioDAO = new AudioDAO();
     private final VideoDAO videoDAO = new VideoDAO();
     private final CableadoDAO cableadoDAO = new CableadoDAO();
     private final ArriendoDAO arriendoDAO = new ArriendoDAO();
 
+    // Listas observables que sincronizan automáticamente los datos con las TableView
     private final ObservableList<EquipoAudio> listaAudio = FXCollections.observableArrayList();
     private final ObservableList<EquipoVideo> listaVideo = FXCollections.observableArrayList();
     private final ObservableList<Cableado> listaCableado = FXCollections.observableArrayList();
     private final ObservableList<Arriendo> listaArriendos = FXCollections.observableArrayList();
 
+    // Envoltorios de filtrado para las búsquedas por texto en inventario
     private FilteredList<EquipoAudio> filtroAudio;
     private FilteredList<EquipoVideo> filtroVideo;
     private FilteredList<Cableado> filtroCableado;
 
+    /**
+     * Se ejecuta automáticamente al cargar el FXML.
+     * Inicializa combos, fechas por defecto, listeners de cambio de pestaña, columnas y datos iniciales.
+     */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         cmbCategoria.setItems(FXCollections.observableArrayList("Audio", "Video", "Cableado"));
@@ -145,10 +158,11 @@ public class MainController implements Initializable {
         cmbEstado.setItems(FXCollections.observableArrayList("EN BODEGA", "ARRENDADO", "DEVUELTO", "EN REVISIÓN"));
         cmbEstado.getSelectionModel().selectFirst();
 
+        // Valores iniciales para el formulario de arriendo (1 día desde hoy)
         dpFechaInicio.setValue(LocalDate.now());
         dpFechaTermino.setValue(LocalDate.now().plusDays(1));
 
-        // Alterna automáticamente el formulario derecho según la pestaña seleccionada
+        // Listener que intercambia el formulario derecho según si el usuario está en Inventario o en Arriendos
         tabPaneCategorias.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
             boolean esArriendo = (newTab == tabArriendos);
             panelInventario.setVisible(!esArriendo);
@@ -164,6 +178,9 @@ public class MainController implements Initializable {
         cargarDatosDesdeBD();
     }
 
+    /**
+     * Enlaza cada columna de las 4 tablas con el atributo correspondiente de su clase modelo.
+     */
     private void configurarColumnas() {
         colAudioCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colAudioMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
@@ -202,6 +219,9 @@ public class MainController implements Initializable {
         colArrEstado.setCellValueFactory(new PropertyValueFactory<>("estadoArriendo"));
     }
 
+    /**
+     * Asocia las listas observables y sus filtros a cada TableView.
+     */
     private void configurarFiltros() {
         filtroAudio = new FilteredList<>(listaAudio, p -> true);
         tblAudio.setItems(filtroAudio);
@@ -215,6 +235,9 @@ public class MainController implements Initializable {
         tblArriendos.setItems(listaArriendos);
     }
 
+    /**
+     * Consulta las 4 tablas en Oracle Cloud y actualiza la interfaz gráfica y la barra de estado.
+     */
     private void cargarDatosDesdeBD() {
         listaAudio.setAll(audioDAO.listarTodos());
         listaVideo.setAll(videoDAO.listarTodos());
@@ -225,6 +248,9 @@ public class MainController implements Initializable {
         lblEstado.setText("Inventario actualizado desde Oracle (" + total + " implementos, " + listaArriendos.size() + " arriendos).");
     }
 
+    /**
+     * Recalcula y muestra el monto estimado en tiempo real cada vez que cambia la categoría o las fechas.
+     */
     @FXML
     void handleRecalcularPrecio(ActionEvent event) {
         String cat = cmbArrCategoria.getValue();
@@ -241,6 +267,10 @@ public class MainController implements Initializable {
         lblPrecioCalculado.setText(String.format("Total estimado: $%,.0f (%d %s)", total, dias, dias == 1 ? "día" : "días"));
     }
 
+    /**
+     * Valida los datos del formulario de arriendo, normaliza el código del equipo (ej. S5863 -> S-5863),
+     * construye el objeto Arrendador y persiste la transacción en Oracle.
+     */
     @FXML
     void handleConfirmarArriendo(ActionEvent event) {
         try {
@@ -253,6 +283,11 @@ public class MainController implements Initializable {
             LocalDate inicio = dpFechaInicio.getValue();
             LocalDate termino = dpFechaTermino.getValue();
 
+            // Normaliza el código si el usuario omitió el guion (ej: S5863 -> S-5863)
+            if (codigoEquipo.matches("^[A-Z]\\d{4}$")) {
+                codigoEquipo = codigoEquipo.charAt(0) + "-" + codigoEquipo.substring(1);
+            }
+
             if (codigoEquipo.isEmpty() || inicio == null || termino == null) {
                 mostrarAlerta(Alert.AlertType.WARNING, "Datos incompletos", "Ingresa el código del equipo y ambas fechas.");
                 return;
@@ -262,7 +297,7 @@ public class MainController implements Initializable {
                 return;
             }
 
-            // Valida datos del cliente usando tu modelo Arrendador
+            // Ejecuta las validaciones de negocio de la clase Arrendador
             Arrendador arrendador = new Arrendador(nombre, rut, direccion, telefono);
 
             boolean registrado = arriendoDAO.registrarArriendo(arrendador, codigoEquipo, categoria, inicio, termino);
@@ -280,6 +315,10 @@ public class MainController implements Initializable {
         }
     }
 
+    /**
+     * Procesa la devolución de un contrato seleccionado en la tabla de arriendos,
+     * liberando el equipo en su tabla de inventario correspondiente.
+     */
     @FXML
     void handleDevolverArriendo(ActionEvent event) {
         Arriendo sel = tblArriendos.getSelectionModel().getSelectedItem();
@@ -300,6 +339,9 @@ public class MainController implements Initializable {
         }
     }
 
+    /**
+     * Limpia los campos del formulario de arriendo y restablece las fechas al día actual.
+     */
     @FXML
     void handleLimpiarArriendo(ActionEvent event) {
         txtArrRut.clear();
@@ -317,6 +359,9 @@ public class MainController implements Initializable {
         actualizarEtiquetasFormulario(cmbCategoria.getValue());
     }
 
+    /**
+     * Adapta las etiquetas y campos habilitados del formulario de inventario según la subclase elegida.
+     */
     private void actualizarEtiquetasFormulario(String categoria) {
         if ("Audio".equals(categoria)) {
             lblDato1.setText("Tipo Conexión (CABLEADO/INALAMBRICO):");
@@ -346,6 +391,9 @@ public class MainController implements Initializable {
         }
     }
 
+    /**
+     * Valida los datos de un nuevo implemento (Audio, Video o Cableado) y lo inserta en Oracle.
+     */
     @FXML
     void handleGuardar(ActionEvent event) {
         String categoria = cmbCategoria.getValue();
@@ -411,6 +459,9 @@ public class MainController implements Initializable {
         }
     }
 
+    /**
+     * Elimina de Oracle el implemento seleccionado en la tabla de inventario activa.
+     */
     @FXML
     void handleEliminar(ActionEvent event) {
         Tab pestanaActiva = tabPaneCategorias.getSelectionModel().getSelectedItem();
@@ -445,6 +496,7 @@ public class MainController implements Initializable {
         }
     }
 
+    // Métodos de filtrado en memoria para cada categoría de inventario
     @FXML
     void handleBuscarAudio(ActionEvent event) {
         String f = txtBuscarAudio.getText().trim().toLowerCase();
@@ -472,6 +524,9 @@ public class MainController implements Initializable {
                 || item.getTipoCable().toLowerCase().contains(f));
     }
 
+    /**
+     * Limpia los filtros de búsqueda y recarga todos los registros desde Oracle Cloud.
+     */
     @FXML
     void handleRefrescar(ActionEvent event) {
         txtBuscarAudio.clear();
@@ -483,6 +538,9 @@ public class MainController implements Initializable {
         cargarDatosDesdeBD();
     }
 
+    /**
+     * Limpia los campos de entrada del formulario de inventario.
+     */
     @FXML
     void handleLimpiar(ActionEvent event) {
         txtCodigo.clear();
@@ -495,6 +553,9 @@ public class MainController implements Initializable {
         lblEstado.setText("Formulario limpio.");
     }
 
+    /**
+     * Utilidad centralizada para desplegar ventanas modales de advertencia, error o información.
+     */
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);

@@ -14,8 +14,17 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DAO encargado de gestionar las operaciones CRUD y transaccionales de los arriendos en Oracle.
+ * Coordina de forma atómica la tabla ARRIENDOS con las tablas de inventario (EQUIPO_AUDIO,
+ * EQUIPO_VIDEO y CABLEADO).
+ */
 public class ArriendoDAO {
 
+    /**
+     * Consulta en Oracle cuántos arriendos en estado 'ACTIVO' posee actualmente un RUT.
+     * Se utiliza para hacer cumplir el límite máximo de 5 implementos por arrendador en BD.
+     */
     public int contarArriendosActivosPorRut(String rut) {
         String sql = "SELECT COUNT(*) FROM ARRIENDOS WHERE RUT_ARRENDADOR = ? AND ESTADO_ARRIENDO = 'ACTIVO'";
         try (Connection conn = Conexion.getConnection();
@@ -30,12 +39,20 @@ public class ArriendoDAO {
         return 0;
     }
 
+    /**
+     * Registra un nuevo arriendo mediante una transacción ACID:
+     * 1. Verifica que el arrendador tenga menos de 5 arriendos activos.
+     * 2. Calcula los días entre fechas (mínimo 1 día) y el total a pagar.
+     * 3. Cambia el estado del equipo a 'ARRENDADO' solo si está 'EN BODEGA' o 'DEVUELTO'.
+     * 4. Inserta el contrato en ARRIENDOS y confirma con commit() (o revierte con rollback() si falla).
+     */
     public boolean registrarArriendo(Arrendador arrendador, String codigoImplemento, String categoria,
                                      LocalDate fechaInicio, LocalDate fechaTermino) {
         if (contarArriendosActivosPorRut(arrendador.getRut()) >= 5) {
             throw new IllegalArgumentException("El arrendador ya tiene el máximo de 5 implementos activos.");
         }
 
+        // Cálculo de duración y monto total según categoría
         int dias = (int) ChronoUnit.DAYS.between(fechaInicio, fechaTermino);
         if (dias <= 0) dias = 1;
 
@@ -46,10 +63,12 @@ public class ArriendoDAO {
         String sqlUpdateEquipo = "UPDATE " + tablaEquipo + " SET ESTADO = 'ARRENDADO' WHERE CODIGO = ? AND ESTADO IN ('EN BODEGA', 'DEVUELTO')";
 
         try (Connection conn = Conexion.getConnection()) {
+            // Desactiva auto-commit para ejecutar ambas operaciones como una única unidad atómica
             conn.setAutoCommit(false);
             try (PreparedStatement psUpdate = conn.prepareStatement(sqlUpdateEquipo);
                  PreparedStatement psInsert = conn.prepareStatement(sqlInsert)) {
 
+                // Paso 1: Reservar el equipo en su tabla de inventario
                 psUpdate.setString(1, codigoImplemento);
                 int filasAfectadas = psUpdate.executeUpdate();
                 if (filasAfectadas == 0) {
@@ -57,6 +76,7 @@ public class ArriendoDAO {
                     throw new IllegalArgumentException("El equipo " + codigoImplemento + " no existe o ya está arrendado/en revisión.");
                 }
 
+                // Paso 2: Insertar el contrato de arriendo
                 psInsert.setString(1, arrendador.getRut());
                 psInsert.setString(2, arrendador.getNombre());
                 psInsert.setString(3, arrendador.getDirecion());
@@ -69,6 +89,7 @@ public class ArriendoDAO {
                 psInsert.setDouble(10, total);
                 psInsert.executeUpdate();
 
+                // Confirma los cambios en Oracle Cloud
                 conn.commit();
                 return true;
             } catch (Exception e) {
@@ -83,6 +104,11 @@ public class ArriendoDAO {
         }
     }
 
+    /**
+     * Finaliza un arriendo activo y devuelve el equipo al inventario:
+     * 1. Cambia ESTADO_ARRIENDO a 'FINALIZADO'.
+     * 2. Cambia ESTADO del equipo a 'DEVUELTO' en su tabla correspondiente.
+     */
     public boolean devolverArriendo(int idArriendo, String codigoImplemento, String categoria) {
         String sqlDevolver = "UPDATE ARRIENDOS SET ESTADO_ARRIENDO = 'FINALIZADO' WHERE ID_ARRIENDO = ?";
         String tablaEquipo = obtenerTablaPorCategoria(categoria);
@@ -112,6 +138,9 @@ public class ArriendoDAO {
         }
     }
 
+    /**
+     * Recupera el historial completo de arriendos ordenado desde el más reciente.
+     */
     public List<Arriendo> listarTodos() {
         List<Arriendo> lista = new ArrayList<>();
         String sql = "SELECT * FROM ARRIENDOS ORDER BY ID_ARRIENDO DESC";
@@ -142,6 +171,9 @@ public class ArriendoDAO {
         return lista;
     }
 
+    /**
+     * Mapea el nombre de categoría de la interfaz al nombre exacto de la tabla física en Oracle.
+     */
     private String obtenerTablaPorCategoria(String categoria) {
         return switch (categoria.toUpperCase()) {
             case "AUDIO" -> "EQUIPO_AUDIO";

@@ -2,7 +2,13 @@ package cl.duoc.mediastock.model;
 
 import java.time.LocalDate;
 
+/**
+ * Modelo que representa un contrato de arriendo en MediaStock.
+ * Almacena los datos del cliente, el equipo arrendado, el rango de fechas,
+ * los días calculados, el total a pagar y el estado del contrato (ACTIVO / FINALIZADO).
+ */
 public class Arriendo {
+
     private int idArriendo;
     private String rutArrendador;
     private String nombreArrendador;
@@ -16,6 +22,9 @@ public class Arriendo {
     private double totalPagar;
     private String estadoArriendo;
 
+    /**
+     * Constructor completo utilizado al reconstruir registros desde la base de datos Oracle.
+     */
     public Arriendo(int idArriendo, String rutArrendador, String nombreArrendador, String direccion,
                     int telefono, String codigoImplemento, String categoria, LocalDate fechaInicio,
                     LocalDate fechaTermino, int dias, double totalPagar, String estadoArriendo) {
@@ -33,6 +42,15 @@ public class Arriendo {
         this.estadoArriendo = estadoArriendo;
     }
 
+    /**
+     * Retorna la tarifa diaria fija en pesos chilenos según la categoría del equipo.
+     * - AUDIO: $15.000/día
+     * - VIDEO: $25.000/día
+     * - CABLEADO: $5.000/día
+     *
+     * @param categoria Nombre de la categoría del implemento.
+     * @return Valor diario del arriendo.
+     */
     public static double obtenerTarifaDiaria(String categoria) {
         return switch (categoria.toUpperCase()) {
             case "AUDIO" -> 15000.0;
@@ -42,6 +60,7 @@ public class Arriendo {
         };
     }
 
+    // Getters utilizados por TableView (PropertyValueFactory) y la capa de persistencia
     public int getIdArriendo() { return idArriendo; }
     public String getRutArrendador() { return rutArrendador; }
     public String getNombreArrendador() { return nombreArrendador; }
